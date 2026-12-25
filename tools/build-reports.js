@@ -13,25 +13,25 @@ p{margin:0 0 6.5pt;orphans:3;widows:3}a{color:inherit;text-decoration:underline;
 .info{border-top:1.2pt solid #000;border-bottom:.5pt solid #000;margin-bottom:15pt}.info td{border:0;padding:3pt 14pt 3pt 0;width:25%}.info td:nth-child(odd){color:#555;width:21%}
 figure{margin:12pt 0 14pt;break-inside:avoid}figcaption{font-weight:700;font-size:9.5pt;margin-bottom:5pt;break-after:avoid}figcaption span{font-weight:400;color:#555}
 .src{font-size:8.5pt;line-height:1.4;color:#555;margin:5pt 0 0}
-table{border-collapse:collapse;width:100%;font-size:9.5pt;line-height:1.35;font-variant-numeric:lining-nums tabular-nums}th,td{text-align:left;vertical-align:top;padding:4pt 10pt 4pt 0;border-bottom:.4pt solid #bbb}thead th{border-top:1pt solid #000;border-bottom:.6pt solid #000;vertical-align:bottom}tr{break-inside:avoid}
-.n td:not(:first-child),.n th:not(:first-child){text-align:right;padding:4pt 0 4pt 10pt}.sum td{font-weight:700;border-top:.6pt solid #000}.base{font-weight:700;text-decoration:underline}tbody tr:last-child td{border-bottom:.6pt solid #000}td .muted{color:#555}
+table{border-collapse:collapse;width:100%;font-size:9.5pt;line-height:1.3;font-variant-numeric:lining-nums tabular-nums}th,td{text-align:left;vertical-align:top;padding:3.4pt 10pt 3.4pt 0;border-bottom:.4pt solid #bbb}thead th{border-top:1pt solid #000;border-bottom:.6pt solid #000;vertical-align:bottom}tr{break-inside:avoid}
+.n td:not(:first-child),.n th:not(:first-child){text-align:right;padding:3.4pt 0 3.4pt 10pt}.sum td{font-weight:700;border-top:.6pt solid #000}.base{font-weight:700;text-decoration:underline}tbody tr:last-child td{border-bottom:.6pt solid #000}td .muted{color:#555}
 .pair{align-items:end;display:grid;grid-template-columns:1fr 1fr;gap:0 26pt}svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:12px "Liberation Serif","Times New Roman",serif;fill:#000}svg .g{stroke:#ddd}svg .z{stroke:#555}
 .cones{display:grid;grid-template-columns:repeat(auto-fit,minmax(200pt,1fr));gap:0 20pt}.cones h3{margin-top:0}.cones .small{font-size:9pt;color:#555;margin-bottom:6pt}
 table:not(.n):not(.info) td:first-child{white-space:nowrap}.one svg{width:270pt}
-.end{border-top:.5pt solid #000;margin-top:15pt;padding-top:7pt;font-size:8.5pt;line-height:1.4}.end h2{font-size:11pt;margin:0 0 5pt}.end p{margin-bottom:3.5pt}`;
+.end{break-inside:avoid;border-top:.5pt solid #000;margin-top:15pt;padding-top:7pt;font-size:8.5pt;line-height:1.4}.end h2{font-size:11pt;margin:0 0 5pt}.end p{margin-bottom:3.5pt}`;
 // runs in the page: rebuild one report section as a document
 function convert([id,css]){
  const $=(q,r)=>r.querySelector(q),all=(q,r)=>[...r.querySelectorAll(q)],S=document.getElementById(id),clean=e=>{const c=e.cloneNode(true);all('a[href^="#"]',c).forEach(a=>a.replaceWith(a.textContent));return c.innerHTML.trim().replace('The shaded figure','The underlined figure').replace(/ (The full set of assumptions is on|Every case is set out on) the valuations page\./,'').replace(' See the disclosures.','')};
  const NAME={'Valuation':'Five-year assumptions','How the prices were worked out':'Middle-case assumptions','Against analyst targets':'Price targets','What would change the view':'Events to watch','AI news this week':'News and its effect on Amazon','Third-quarter results':'Results by segment'};
  let fig=0,tab=0,no=0,out='';
  const cap=(t,s,k)=>`<figcaption>${k} ${k==='Figure'?++fig:++tab}. ${t}${s?` <span>(${s.charAt(0).toLowerCase()===s.charAt(0)||/^(AWS|US|December|GAAP)/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1)})</span>`:''}</figcaption>`;
- const columns=(b,W)=>{const R=all('.bar-line',b).map(l=>({n:l.children[0].textContent,w:parseFloat($('.bar-fill',l).style.width),v:l.children[2].textContent,l:$('.bar-fill',l).classList.contains('light')})),H=W>400?190:170,s=W/R.length,bw=Math.min(54,s*.6),h=H-44;
+ const columns=(b,W)=>{const R=all('.bar-line',b).map(l=>({n:l.children[0].textContent,w:parseFloat($('.bar-fill',l).style.width),v:l.children[2].textContent,l:$('.bar-fill',l).classList.contains('light')})),H=W>400?176:170,s=W/R.length,bw=Math.min(54,s*.6),h=H-44;
   return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${R.map(r=>r.n+' '+r.v).join(', ')}">${R.map((r,i)=>{const x=s*i+s/2,t=h*r.w/100,y=H-22-t;return`<rect x="${x-bw/2}" y="${y}" width="${bw}" height="${t}" fill="${r.l?'#8a8a8a':'#222'}"/><text x="${x}" y="${y-6}" text-anchor="middle">${r.v}</text><text x="${x}" y="${H-5}" text-anchor="middle">${r.n}</text>`}).join('')}<line x1="0" x2="${W}" y1="${H-22}" y2="${H-22}" class="z"/></svg>`};
  const table=t=>`<table class="${t.classList.contains('num')||/Datadog/.test(t.tHead.textContent)&&/\$/.test(t.textContent)?'n':''}">${all('tr',t).map((r,i)=>(i?'':'<thead>')+`<tr class="${r.className}">${[...r.cells].map(c=>`<${c.tagName} class="${c.className}">${clean(c)}</${c.tagName}>`).join('')}</tr>`+(i?'':'</thead><tbody>')).join('')}</tbody></table>`;
  const chart=(e,h2,W)=>{const t=$('.chart-title h3',e)?.textContent,s=$('.chart-title .muted',e)?.textContent,T=$('table',e),src=[...e.children].filter(x=>x.matches('.small.muted')).map(x=>`<p class="src">${clean(x)}</p>`).join('');
   let k='Figure',b;if(T){k='Table';b=table(T)}else if($('.bar-chart',e))b=columns(e,W||620);else if($('.cones',e))b=`<div class="cones ${all('svg',e).length>1?'':'one'}">${$('.cones',e).innerHTML}</div>`;else b=$('.rev',e).innerHTML;
   const name=t||(T?(T.tHead.rows[0].cells[0].textContent==='Share price'?'Price scenarios':NAME[h2]||h2):'Price scenarios, change from today');
-  return`<figure${T&&T.rows.length>7?' style="break-inside:auto"':''}>${cap(name,s,k)}${b}${src}</figure>`};
+  return`<figure${T&&T.rows.length>9?' style="break-inside:auto"':''}>${cap(name,s,k)}${b}${src}</figure>`};
  const body=(e,h2)=>{let o='';const K=[...e.children];if($('.cones',e))K.sort((a,b)=>b.matches('.paper-copy')-a.matches('.paper-copy')); // text first, so a tall figure doesn't leave a gap
   for(const c of K){if(c.tagName==='H2')continue;
   if(c.matches('.paper-copy'))o+=[...c.children].map(p=>`<p>${clean(p)}</p>`).join('');
