@@ -14,15 +14,6 @@ $('recent').innerHTML=REPORTS.slice(0,3).map(r=>`<article><p class="when">${r.ty
 // the preview runs in a frame that blocks downloads, so link to the public copy there
 if(self!==top)A('a[download]').forEach(a=>{a.removeAttribute('download');a.href='https://hugocc06.github.io/HC-Research/'+a.getAttribute('href')});
 
-// ---------- companies covered: name, sector, view, reason, report ----------
-const COVER=[
- ['Amazon','Online retail and cloud','Positive','Cloud growth is the fastest in nearly five years, but it is being paid for with negative free cash flow.','amazon'],
- ['MercadoLibre','Latin American retail and payments','Preferred to AST SpaceMobile','Sales are growing 45% and the shares only need margins to recover a little.','meli-asts'],
- ['AST SpaceMobile','Satellite phone networks','Not preferred','The largest possible gain of the companies we cover, and a possible loss of more than 90%.','meli-asts'],
- ['Dynatrace','Observability software','Preferred to Datadog','Slower growth, but far cheaper for each dollar of revenue and more profitable today.','ddog'],
- ['Datadog','Observability software','Not preferred','Growing about twice as fast as Dynatrace, at 2.6 times the price for each dollar of revenue.','ddog']];
-A('[data-cover]').forEach(e=>e.innerHTML=COVER.map(c=>`<tr><td><span>${c[0]}</span><small>${c[1]}</small></td><td>${c[2]}</td><td>${c[3]}</td><td><a href="#${c[4]}">Read report</a></td></tr>`).join(''));
-
 // ---------- portfolio ----------
 const big=Math.max(...GROUPS.map(g=>g.w)),sign=v=>(v<0?'\u2212':'+')+Math.abs(v).toFixed(1);
 A('[data-groups]').forEach(e=>e.innerHTML=[...GROUPS].sort((a,b)=>b.w-a.w).map(g=>`<li><span>${g.n}</span><span class="ax"><i style="--w:${g.w/big*100}%"></i></span><span>${g.w}%</span></li>`).join(''));
@@ -31,6 +22,45 @@ A('[data-groups]').forEach(e=>e.innerHTML=[...GROUPS].sort((a,b)=>b.w-a.w).map(g
  $('contrib').innerHTML=rows.map(h=>{const w=Math.abs(h.c)/(hi-lo)*100;return`<li><span>${h.n}</span><span class="ax z${h.c<0?' neg':''}" style="--z:${z}%"><i style="--l:${h.c<0?z-w:z}%;--w:${w}%;--c:${h.c<0?'var(--b)':'var(--a)'}"></i></span><span>${sign(h.c)}</span></li>`}).join('')}
 const list=k=>$('hold').innerHTML=[...HOLDINGS].sort((a,b)=>b[k]-a[k]).map(h=>`<tr><td><span>${h.n}<small>${h.t}, ${h.r.replace(/^(?!US|UK)./,c=>c.toLowerCase())}</small></span><p>${h.s}</p></td><td>${h.w}%</td><td>${h.y?h.y.toFixed(1)+'%':'None'}</td><td>${sign(h.c)}</td></tr>`).join('');
 list('w');A('.hold th button').forEach(b=>b.onclick=()=>{A('.hold th').forEach(t=>t.removeAttribute('aria-sort'));b.parentNode.setAttribute('aria-sort','descending');list(b.dataset.s)});
+
+// ---------- portfolio pie: 22 arcs that join up as 9 groups, or open out to show one group's holdings ----------
+let pie;
+{const TAU=Math.PI*2,mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),dark=[12,35,64],pale=[176,194,216],still=matchMedia('(prefers-reduced-motion: reduce)');
+const groups=GROUPS.map((g,i)=>({...g,i,items:HOLDINGS.filter(h=>h.g===i).sort((a,b)=>b.w-a.w)})).sort((a,b)=>b.w-a.w),svg=$('pie'),hub=$('hub'),side=$('slice');
+groups.forEach(g=>g.y=g.items.reduce((t,h)=>t+h.w*h.y,0)/g.w);
+const arcs=groups.flatMap((g,k)=>g.items.map((h,n)=>({g,h,k,n,a:0,b:0,c:mix(dark,pale,k/(groups.length-1)),r:0})));
+svg.innerHTML='<g>'+arcs.map(()=>'<path/>').join('')+'</g><g>'+arcs.map(()=>'<text text-anchor="middle" dy=".35em"/>').join('')+'</g>';
+const P=[...svg.querySelectorAll('path')],T=[...svg.querySelectorAll('text')],yld=y=>y?`yields ${y.toFixed(1)}%`:'pays no dividend';
+let open=null,hot=null,raf=0,shown=false;
+const pt=(r,t)=>(Math.sin(t)*r).toFixed(2)+' '+(-Math.cos(t)*r).toFixed(2);
+// where each arc should be for the current view
+const goal=()=>{const total=open?open.w:100,o=[];let t=0;for(const s of arcs){const on=!open||s.g===open,d=on?s.h.w/total*TAU:0;const lit=!hot||(open?s.h:s.g)===hot,c=open?mix(dark,pale,s.g===open&&open.items.length>1?s.n/(open.items.length-1)*.85:s.k/(groups.length-1)):mix(dark,pale,s.k/(groups.length-1));o.push({a:t,b:t+d,c:lit?c:mix(c,[255,255,255],.58),r:hot&&lit?12:0});t+=d}return o};
+const draw=()=>{const R=196,q=118;arcs.forEach((s,i)=>{const w=Math.min(s.b-s.a,TAU-.0001),last=s.n===s.g.items.length-1,first=s.n===0,inside=open&&s.g===open;
+ if(w<.002){P[i].setAttribute('d','');T[i].textContent='';return}
+ // groups move as one piece; single holdings move alone
+ const sib=open?[s]:arcs.filter(x=>x.g===s.g),m=(sib[0].a+sib[sib.length-1].b)/2,dx=Math.sin(m)*s.r,dy=-Math.cos(m)*s.r,big=w>Math.PI?1:0,e=s.a+w;
+ P[i].setAttribute('d',`M${pt(R,s.a)}A${R} ${R} 0 ${big} 1 ${pt(R,e)}L${pt(q,e)}A${q} ${q} 0 ${big} 0 ${pt(q,s.a)}Z`);P[i].style.fill=P[i].style.stroke=`rgb(${s.c.map(Math.round)})`;
+ P[i].setAttribute('transform',`translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+ const mid=open?(s.a+e)/2:m,arc=open?w:sib[sib.length-1].b-sib[0].a,tx=(open||first)&&arc>.3?(open?s.h.t:s.g.w+'%'):'';T[i].textContent=tx;T[i].setAttribute('x',Math.sin(mid)*157+dx);T[i].setAttribute('y',-Math.cos(mid)*157+dy);T[i].style.fill=s.c[0]>95?'#0c2340':'#fff'});
+ // white dividers between slices
+ $('cuts').innerHTML=arcs.filter((s,i)=>s.b-s.a>.002&&(open?s.g===open&&open.items.length>1:s.n===0)).map(s=>`<line x1="${Math.sin(s.a)*116}" y1="${-Math.cos(s.a)*116}" x2="${Math.sin(s.a)*214}" y2="${-Math.cos(s.a)*214}"/>`).join('')};
+svg.querySelector('g').insertAdjacentHTML('afterend','<g id="cuts"></g>');
+const go=(ms=700)=>{cancelAnimationFrame(raf);const from=arcs.map(s=>({a:s.a,b:s.b,c:s.c,r:s.r})),to=goal(),t0=performance.now();if(still.matches)ms=0;
+ const step=now=>{const u=ms?Math.min(1,Math.max(0,(now-t0)/ms)):1,e=1-(1-u)**3;arcs.forEach((s,i)=>{const f=from[i],g=to[i];s.a=f.a+(g.a-f.a)*e;s.b=f.b+(g.b-f.b)*e;s.c=mix(f.c,g.c,e);s.r=f.r+(g.r-f.r)*e});draw();if(u<1)raf=requestAnimationFrame(step)};step(t0)};
+const centre=()=>{const x=hot||open;hub.innerHTML=x?`<b>${x.w}%</b><span>${x.n}</span><small>${x.items&&x.y?'average yield '+x.y.toFixed(1)+'%':yld(x.y)}</small>`:'<b>22</b><span>holdings</span><small>in 9 groups</small>'};
+const heat=x=>{if(x===hot)return;hot=x;centre();side.querySelectorAll('[data-i]').forEach(e=>e.classList.toggle('hot',!!x&&(open?open.items:groups)[e.dataset.i]===x));go(260)};
+const panel=()=>{side.innerHTML=open?`<button type="button" class="back">Back to all groups</button><h3>${open.n}</h3><ul>${open.items.map((h,i)=>`<li data-i="${i}"><i style="background:rgb(${mix(dark,pale,open.items.length>1?i/(open.items.length-1)*.85:groups.indexOf(open)/(groups.length-1)).map(Math.round)})"></i><div><b>${h.n}</b><p>${h.s}</p></div><span>${h.w}%<small>${h.y?h.y.toFixed(1)+'% yield':'No yield'}</small></span></li>`).join('')}</ul>`
+ :`<ul>${groups.map((g,i)=>`<li><button type="button" data-i="${i}"><i style="background:rgb(${mix(dark,pale,i/(groups.length-1)).map(Math.round)})"></i><b>${g.n}</b><small>${g.items.length} ${g.items.length>1?'holdings':'holding'}</small><span>${g.w}%</span></button></li>`).join('')}</ul>`};
+const enter=(g,focus)=>{const was=open;open=g;hot=null;hub.classList.toggle('in',!!g);panel();centre();go(850);if(focus)(g?side.querySelector('.back'):side.querySelector(`[data-i="${groups.indexOf(was)}"]`)).focus({preventScroll:true})};
+const at=e=>{const i=P.indexOf(e.target);return i<0?null:open?arcs[i].h:arcs[i].g};
+svg.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')heat(at(e))});svg.addEventListener('pointerleave',()=>heat(null));
+svg.addEventListener('click',e=>{const x=at(e);if(!x)return;if(open)heat(hot===x&&e.pointerType==='touch'?null:x);else enter(x)});
+const row=e=>{const b=e.target.closest('[data-i]');return b?(open?open.items:groups)[b.dataset.i]:null};
+side.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')heat(row(e))});side.addEventListener('pointerleave',()=>heat(null));side.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')&&!open)heat(row(e))});
+side.addEventListener('click',e=>{if(e.target.closest('.back'))enter(null,true);else if(!open&&row(e))enter(row(e),true)});
+hub.addEventListener('click',()=>{if(open)enter(null)});
+panel();centre();
+pie=()=>{if(shown)return;shown=true;if(still.matches)return go(0);const o=new IntersectionObserver(s=>{if(s.some(x=>x.isIntersecting)){o.disconnect();go(1300)}},{threshold:.25});o.observe(svg)}}
 
 // ---------- Datadog and Dynatrace revenue ----------
 const REV=[{n:'Datadog',c:'var(--b)',d:[[2024,2.13],[2025,2.68],[2026,3.43]]},{n:'Dynatrace',c:'var(--a)',d:[[2023.25,1.16],[2024.25,1.43],[2025.25,1.70],[2026.25,2.02]]}];
@@ -47,6 +77,7 @@ function map(){const el=$('map'),W=el.clientWidth;if(!W||W===mapW)return;const f
  const lo=[38,70,110],hi=[214,225,239];
  el.innerHTML=out.map(([h,X,Y,a,b],i)=>{const v=Math.min(1,h.y/14),f=v<.42?v*.75:.5+(v-.42)*.86,c=lo.map((v,i)=>Math.round(v+(hi[i]-v)*f));return`<button type="button" tabindex="${i?-1:0}" aria-label="${h.n}, ${h.w}% of the portfolio, ${h.y?'yield '+h.y.toFixed(1)+'%':'no dividend'}. ${h.s}" style="left:${X}px;top:${Y}px;width:${a-2}px;height:${b-2}px;z-index:${Math.round(Y)+1};--d:${Math.round((X+Y)/(W+H)*650)}ms"><span style="background:rgb(${c});--side:rgb(${c.map((n,i)=>Math.round(n*.38+[12,42,88][i]*.62))});color:${f>.42?'#0c2340':'#fff'}"><b>${h.t}</b>${h.w}%</span></button>`}).join('');
  tiles=[...el.children].map((e,i)=>({e,h:out[i][0],x:out[i][1]+out[i][3]/2,y:out[i][2]+out[i][4]/2}));
+ if(first)setTimeout(()=>document.querySelector('.hero').classList.add('done'),2200); // play the opening once per visit
  if(first&&!calm.matches){el.classList.add('intro');setTimeout(()=>el.classList.remove('intro'),1700)}}
 addEventListener('resize',map);
 // tiles rise under the pointer, and nearby ones rise less, like a wave
@@ -69,8 +100,8 @@ let tick=0;const mark=()=>{tick=0;const p=document.querySelector('.paper.on');if
 addEventListener('scroll',()=>{tick||=requestAnimationFrame(mark)},{passive:true});
 
 // ---------- pages, one per hash ----------
-function show(){let id=location.hash.slice(1);if(id==='main')return;if(id==='compare')id='valuations';const p=$(id)?.classList.contains('page')?$(id):$('home');
+function show(){let id=location.hash.slice(1);if(id==='main')return;if(id==='compare'||id==='valuations')id='themes';const p=$(id)?.classList.contains('page')?$(id):$('home');
  A('.page').forEach(x=>x.classList.toggle('on',x===p));const n=p.classList.contains('paper')?'research':p.id;A('[data-n]').forEach(a=>a.dataset.n===n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- document.title=p.id==='home'?'HC Research':p.querySelector('h1').textContent+' | HC Research';scrollTo({top:0,behavior:'instant'});rev();map();mark()}
+ document.title=p.id==='home'?'HC Research':p.querySelector('h1').textContent+' | HC Research';scrollTo({top:0,behavior:'instant'});rev();map();if(p.id==='portfolio')pie();mark()}
 addEventListener('hashchange',show);show();
 }

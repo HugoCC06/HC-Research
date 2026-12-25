@@ -21,7 +21,7 @@ table:not(.n):not(.info) td:first-child{white-space:nowrap}.one svg{width:270pt}
 .end{break-inside:avoid;border-top:.5pt solid #000;margin-top:15pt;padding-top:7pt;font-size:8.5pt;line-height:1.4}.end h2{font-size:11pt;margin:0 0 5pt}.end p{margin-bottom:3.5pt}`;
 // runs in the page: rebuild one report section as a document
 function convert([id,css]){
- const $=(q,r)=>r.querySelector(q),all=(q,r)=>[...r.querySelectorAll(q)],S=document.getElementById(id),clean=e=>{const c=e.cloneNode(true);all('a[href^="#"]',c).forEach(a=>a.replaceWith(a.textContent));return c.innerHTML.trim().replace('The shaded figure','The underlined figure').replace(/ (The full set of assumptions is on|Every case is set out on) the valuations page\./,'').replace(' See the disclosures.','')};
+ const $=(q,r)=>r.querySelector(q),all=(q,r)=>[...r.querySelectorAll(q)],S=document.getElementById(id),clean=e=>{const c=e.cloneNode(true);all('a[href^="#"]',c).forEach(a=>a.replaceWith(a.textContent));return c.innerHTML.trim().replace('The shaded figure','The underlined figure').replace(' See the disclosures.','')};
  const NAME={'Valuation':'Five-year assumptions','How the prices were worked out':'Middle-case assumptions','Against analyst targets':'Price targets','What would change the view':'Events to watch','AI news this week':'News and its effect on Amazon','Third-quarter results':'Results by segment'};
  let fig=0,tab=0,no=0,out='';
  const cap=(t,s,k)=>`<figcaption>${k} ${k==='Figure'?++fig:++tab}. ${t}${s?` <span>(${s.charAt(0).toLowerCase()===s.charAt(0)||/^(AWS|US|December|GAAP)/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1)})</span>`:''}</figcaption>`;
