@@ -2,19 +2,21 @@
 const $=i=>document.getElementById(i),A=(q,r=document)=>[...r.querySelectorAll(q)],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 if(self!==top)document.documentElement.classList.add('framed'); // printing is blocked inside a frame
 
-// ---------- published reports: add a new one at the top ----------
+// ---------- published reports: add a new one at the top. type is 'Company' or 'Comparison' ----------
 const REPORTS=[
- {id:'meli-asts',date:'2026-12',title:'MercadoLibre vs AST SpaceMobile',text:'Average returns over five years look similar. The losses if things go badly do not: 30% for one and more than 90% for the other.',facts:[['Preferred','MercadoLibre'],['Covers','Price ranges for 12 months and 5 years']]},
- {id:'ddog',date:'2026-12',title:'Datadog vs Dynatrace',text:'Datadog is growing about twice as fast, but costs 2.6 times as much per dollar of revenue and has guided to slower growth.',facts:[['Preferred','Dynatrace'],['Covers','Growth, cash generation and valuation']]}];
+ {id:'meli-asts',date:'2026-12',type:'Comparison',title:'MercadoLibre vs AST SpaceMobile',text:'Average returns over five years look similar. The losses if things go badly do not: 30% for one and more than 90% for the other.',facts:[['Preferred','MercadoLibre'],['Covers','Price ranges for 12 months and 5 years']]},
+ {id:'ddog',date:'2026-12',type:'Comparison',title:'Datadog vs Dynatrace',text:'Datadog is growing about twice as fast, but costs 2.6 times as much per dollar of revenue and has guided to slower growth.',facts:[['Preferred','Dynatrace'],['Covers','Growth, cash generation and valuation']]}];
 const month=d=>new Date(d+'-15').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
-A('[data-notes]').forEach(e=>e.innerHTML=REPORTS.map(r=>`<article class="note"><time datetime="${r.date}">${month(r.date)}</time><h3><a href="#${r.id}">${r.title}</a></h3><p>${r.text}</p><dl>${r.facts.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl></article>`).join(''));
+A('[data-notes]').forEach(e=>e.innerHTML=REPORTS.map(r=>`<article class="note"><time datetime="${r.date}">${r.type}, ${month(r.date)}</time><h3><a href="#${r.id}">${r.title}</a></h3><p>${r.text}</p><dl>${r.facts.map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl></article>`).join(''));
+
+$('recent').innerHTML=REPORTS.slice(0,4).map(r=>`<li><a href="#${r.id}">${r.title}</a><span>${r.type}</span><time datetime="${r.date}">${month(r.date)}</time></li>`).join('');
 
 // ---------- portfolio ----------
 const big=Math.max(...GROUPS.map(g=>g.w)),sign=v=>(v<0?'\u2212':'+')+Math.abs(v).toFixed(1);
 A('[data-groups]').forEach(e=>e.innerHTML=[...GROUPS].sort((a,b)=>b.w-a.w).map(g=>`<li><span>${g.n}</span><span class="ax"><i style="--w:${g.w/big*100}%"></i></span><span>${g.w}%</span></li>`).join(''));
 {const s=[...HOLDINGS].sort((a,b)=>Math.abs(b.c)-Math.abs(a.c)),rest=s.slice(9),rows=[...s.slice(0,9).sort((a,b)=>b.c-a.c),{n:`Other ${rest.length} holdings`,c:rest.reduce((t,h)=>t+h.c,0)}];
  const hi=Math.max(...rows.map(h=>h.c)),lo=Math.min(0,...rows.map(h=>h.c)),z=-lo/(hi-lo)*100;
- $('contrib').innerHTML=rows.map(h=>{const w=Math.abs(h.c)/(hi-lo)*100;return`<li><span>${h.n}</span><span class="ax z${h.c<0?' neg':''}" style="--z:${z}%"><i style="--l:${h.c<0?z-w:z}%;--w:${w}%;--c:${h.c<0?'#8d7f85':'var(--a)'}"></i></span><span>${sign(h.c)}</span></li>`}).join('')}
+ $('contrib').innerHTML=rows.map(h=>{const w=Math.abs(h.c)/(hi-lo)*100;return`<li><span>${h.n}</span><span class="ax z${h.c<0?' neg':''}" style="--z:${z}%"><i style="--l:${h.c<0?z-w:z}%;--w:${w}%;--c:${h.c<0?'#7d8796':'var(--a)'}"></i></span><span>${sign(h.c)}</span></li>`}).join('')}
 const list=k=>$('hold').innerHTML=[...HOLDINGS].sort((a,b)=>b[k]-a[k]).map(h=>`<tr><td><span>${h.n}<small>${h.t}, ${h.r.replace(/^(?!US|UK)./,c=>c.toLowerCase())}</small></span><p>${h.s}</p></td><td>${h.w}%</td><td>${h.y?h.y.toFixed(1)+'%':'None'}</td><td>${sign(h.c)}</td></tr>`).join('');
 list('w');A('.hold th button').forEach(b=>b.onclick=()=>{A('.hold th').forEach(t=>t.removeAttribute('aria-sort'));b.parentNode.setAttribute('aria-sort','descending');list(b.dataset.s)});
 
