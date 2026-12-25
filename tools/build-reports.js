@@ -9,7 +9,7 @@ const CSS=`
 body{margin:0;color:#000;font:10.5pt/1.45 "Liberation Serif","Times New Roman",serif;font-variant-numeric:lining-nums}
 h1{font-size:23pt;line-height:1.15;font-weight:600;margin:0 0 5pt}.sub{font-size:12pt;line-height:1.45;margin:0 0 13pt;color:#333}
 h2{font-size:13.5pt;font-weight:600;margin:17pt 0 5pt;break-after:avoid}h3{font-size:10.5pt;font-weight:700;margin:12pt 0 3pt;break-after:avoid}
-p{margin:0 0 7.5pt;orphans:3;widows:3}a{color:inherit;text-decoration:underline;text-decoration-color:#999;text-underline-offset:2pt}
+p{margin:0 0 6.5pt;orphans:3;widows:3}a{color:inherit;text-decoration:underline;text-decoration-color:#999;text-underline-offset:2pt}
 .info{border-top:1.2pt solid #000;border-bottom:.5pt solid #000;margin-bottom:15pt}.info td{border:0;padding:3pt 14pt 3pt 0;width:25%}.info td:nth-child(odd){color:#555;width:21%}
 figure{margin:12pt 0 14pt;break-inside:avoid}figcaption{font-weight:700;font-size:9.5pt;margin-bottom:5pt;break-after:avoid}figcaption span{font-weight:400;color:#555}
 .src{font-size:8.5pt;line-height:1.4;color:#555;margin:5pt 0 0}
@@ -18,7 +18,7 @@ table{border-collapse:collapse;width:100%;font-size:9.5pt;line-height:1.35;font-
 .pair{align-items:end;display:grid;grid-template-columns:1fr 1fr;gap:0 26pt}svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:12px "Liberation Serif","Times New Roman",serif;fill:#000}svg .g{stroke:#ddd}svg .z{stroke:#555}
 .cones{display:grid;grid-template-columns:repeat(auto-fit,minmax(200pt,1fr));gap:0 20pt}.cones h3{margin-top:0}.cones .small{font-size:9pt;color:#555;margin-bottom:6pt}
 table:not(.n):not(.info) td:first-child{white-space:nowrap}.one svg{width:270pt}
-.end{border-top:.5pt solid #000;margin-top:22pt;padding-top:8pt;font-size:8.5pt;line-height:1.4}.end h2{font-size:11pt;margin:0 0 5pt}.end p{margin-bottom:5pt}`;
+.end{border-top:.5pt solid #000;margin-top:15pt;padding-top:7pt;font-size:8.5pt;line-height:1.4}.end h2{font-size:11pt;margin:0 0 5pt}.end p{margin-bottom:3.5pt}`;
 // runs in the page: rebuild one report section as a document
 function convert([id,css]){
  const $=(q,r)=>r.querySelector(q),all=(q,r)=>[...r.querySelectorAll(q)],S=document.getElementById(id),clean=e=>{const c=e.cloneNode(true);all('a[href^="#"]',c).forEach(a=>a.replaceWith(a.textContent));return c.innerHTML.trim().replace('The shaded figure','The underlined figure').replace(/ (The full set of assumptions is on|Every case is set out on) the valuations page\./,'').replace(' See the disclosures.','')};
