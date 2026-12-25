@@ -39,13 +39,29 @@ function rev(){const el=$('rev'),W=el.clientWidth;if(!W)return;const H=300,l=44,
 addEventListener('resize',rev);
 
 // ---------- home page treemap: area is weight, shade is yield ----------
-function map(){const el=$('map'),W=el.clientWidth;if(!W)return;const H=Math.round(W*(W<420?1.05:.78));el.style.height=H+'px';const q=[...HOLDINGS].sort((a,b)=>b.w-a.w||b.y-a.y),k=W*H/q.reduce((t,h)=>t+h.w,0),out=[];let x=0,y=0,w=W,t=H,row=[];
+let mapW=0,tiles=[];
+function map(){const el=$('map'),W=el.clientWidth;if(!W||W===mapW)return;const first=!mapW;mapW=W;const H=Math.round(W*(W<420?1.05:.78));el.style.height=H+'px';const q=[...HOLDINGS].sort((a,b)=>b.w-a.w||b.y-a.y),k=W*H/q.reduce((t,h)=>t+h.w,0),out=[];let x=0,y=0,w=W,t=H,row=[];
  const worst=(r,s)=>{const a=r.map(h=>h.w*k),S=a.reduce((m,v)=>m+v,0);return Math.max(s*s*Math.max(...a)/S/S,S*S/s/s/Math.min(...a))};
  const lay=r=>{const S=r.reduce((m,h)=>m+h.w*k,0),wide=w>=t,d=S/(wide?t:w);let o=0;r.forEach(h=>{const n=h.w*k/d;out.push(wide?[h,x,y+o,d,n]:[h,x+o,y,n,d]);o+=n});if(wide){x+=d;w-=d}else{y+=d;t-=d}};
  for(const h of q){const s=Math.min(w,t);if(!row.length||worst([...row,h],s)<=worst(row,s))row.push(h);else{lay(row);row=[h]}}lay(row);
  const lo=[38,70,110],hi=[214,225,239];
- el.innerHTML=out.map(([h,X,Y,a,b])=>{const v=Math.min(1,h.y/14),f=v<.42?v*.75:.5+(v-.42)*.86,c=lo.map((v,i)=>Math.round(v+(hi[i]-v)*f));return`<span title="${h.n}: ${h.w}%, yield ${h.y?h.y.toFixed(1)+'%':'none'}" style="left:${X}px;top:${Y}px;width:${a-2}px;height:${b-2}px;background:rgb(${c});color:${f>.42?'#0c2340':'#fff'}"><b>${h.t}</b>${h.w}%</span>`}).join('')}
+ el.innerHTML=out.map(([h,X,Y,a,b],i)=>{const v=Math.min(1,h.y/14),f=v<.42?v*.75:.5+(v-.42)*.86,c=lo.map((v,i)=>Math.round(v+(hi[i]-v)*f));return`<button type="button" tabindex="${i?-1:0}" aria-label="${h.n}, ${h.w}% of the portfolio, ${h.y?'yield '+h.y.toFixed(1)+'%':'no dividend'}. ${h.s}" style="left:${X}px;top:${Y}px;width:${a-2}px;height:${b-2}px;z-index:${Math.round(Y)+1};--d:${Math.round((X+Y)/(W+H)*650)}ms"><span style="background:rgb(${c});--side:rgb(${c.map((n,i)=>Math.round(n*.38+[12,42,88][i]*.62))});color:${f>.42?'#0c2340':'#fff'}"><b>${h.t}</b>${h.w}%</span></button>`}).join('');
+ tiles=[...el.children].map((e,i)=>({e,h:out[i][0],x:out[i][1]+out[i][3]/2,y:out[i][2]+out[i][4]/2}));
+ if(first&&!calm.matches){el.classList.add('intro');setTimeout(()=>el.classList.remove('intro'),1700)}}
 addEventListener('resize',map);
+// tiles rise under the pointer, and nearby ones rise less, like a wave
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+{const el=$('map');let on=null,frame=0;
+const lift=(x,y)=>tiles.forEach(t=>{const near=calm.matches?0:Math.exp(-((t.x-x)**2+(t.y-y)**2)/(mapW*.2)**2)*11;t.e.style.setProperty('--up',(t===on?16:near<.6?0:near).toFixed(1)+'px')});
+const pick=t=>{if(!t||t===on)return;on?.e.classList.remove('on');on=t;t.e.classList.add('on');tiles.forEach(o=>o.e.tabIndex=o===t?0:-1);$('tile').innerHTML=`<b>${t.h.n}</b><span>${t.h.w}% of the portfolio, ${t.h.y?'yields '+t.h.y.toFixed(1)+'%':'pays no dividend'}</span><p>${t.h.s}</p>`};
+const drop=()=>{cancelAnimationFrame(frame);on?.e.classList.remove('on');on=null;tiles.forEach(t=>t.e.style.setProperty('--up','0px'))};
+const find=e=>tiles.find(t=>t.e===e.target.closest('button'));
+el.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;pick(find(e));const r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>lift(x,y))});
+el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')drop()});
+const choose=e=>{const t=find(e);if(t){pick(t);lift(t.x,t.y)}};
+el.addEventListener('click',choose);el.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))choose(e)});el.addEventListener('focusout',e=>{if(!el.contains(e.relatedTarget))drop()});
+el.addEventListener('keydown',e=>{const n={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!n)return;e.preventDefault();const i=tiles.findIndex(t=>t.e===document.activeElement);tiles[(i+n+tiles.length)%tiles.length].e.focus()});
+addEventListener('resize',()=>{if(on&&!on.e.isConnected)on=null})}
 
 // ---------- reports: contents list ----------
 A('.paper').forEach(p=>{const n=document.createElement('nav');n.className='toc';n.setAttribute('aria-label','In this report');A('.paper-section>h2',p).forEach(h=>{const a=document.createElement('a');a.href='#'+p.id;a.textContent=h.textContent;a.onclick=e=>{e.preventDefault();h.scrollIntoView({behavior:still?'auto':'smooth'})};n.append(a)});p.querySelector('.content').prepend(n)});
