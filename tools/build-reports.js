@@ -8,7 +8,7 @@ const CSS=`
 :root{--a:#222;--b:#8a8a8a}*{box-sizing:border-box}
 body{margin:0;color:#000;font:10.5pt/1.45 "Liberation Serif","Times New Roman",serif;font-variant-numeric:lining-nums}
 h1{font-size:23pt;line-height:1.15;font-weight:600;margin:0 0 5pt}.sub{font-size:12pt;line-height:1.45;margin:0 0 13pt;color:#333}
-h2{font-size:13.5pt;font-weight:600;margin:20pt 0 6pt;break-after:avoid}h3{font-size:10.5pt;font-weight:700;margin:12pt 0 3pt;break-after:avoid}
+h2{font-size:13.5pt;font-weight:600;margin:17pt 0 5pt;break-after:avoid}h3{font-size:10.5pt;font-weight:700;margin:12pt 0 3pt;break-after:avoid}
 p{margin:0 0 7.5pt;orphans:3;widows:3}a{color:inherit;text-decoration:underline;text-decoration-color:#999;text-underline-offset:2pt}
 .info{border-top:1.2pt solid #000;border-bottom:.5pt solid #000;margin-bottom:15pt}.info td{border:0;padding:3pt 14pt 3pt 0;width:25%}.info td:nth-child(odd){color:#555;width:21%}
 figure{margin:12pt 0 14pt;break-inside:avoid}figcaption{font-weight:700;font-size:9.5pt;margin-bottom:5pt;break-after:avoid}figcaption span{font-weight:400;color:#555}
