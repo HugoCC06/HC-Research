@@ -1,0 +1,32 @@
+// t ticker, n name, w weight %, y dividend yield %, c contribution to the 2026 back-test in points, s rationale, r type, g index into GROUPS
+const GROUPS=[{"n": "Compounders", "w": 19}, {"n": "Consumer dividends", "w": 18}, {"n": "Property", "w": 20}, {"n": "Shipping and energy", "w": 15}, {"n": "Funds", "w": 13}, {"n": "Healthcare", "w": 5}, {"n": "Lenders and banks", "w": 6}, {"n": "Speculative", "w": 4}];
+const HOLDINGS=[
+{"t": "MSFT", "n": "Microsoft", "w": 6, "y": 0.84, "c": -0.165, "s": "Recurring software income, cloud exposure, AI upside and strong cash generation in one business.", "r": "Software and cloud", "g": 0},
+{"t": "KO", "n": "Coca-Cola", "w": 6, "y": 2.2536, "c": 2.255, "s": "A defensive consumer business with a strong brand, pricing power and a long dividend record.", "r": "Consumer dividend", "g": 1},
+{"t": "VICI", "n": "VICI Properties", "w": 6, "y": 7.638, "c": -0.472, "s": "Property income from long leases, with rent growth built in.", "r": "Property income", "g": 2},
+{"t": "INSW", "n": "International Seaways", "w": 6, "y": 15.3691, "c": 9.585, "s": "Crude and fuel tankers. It pays out heavily when shipping rates are high, and far less when they fall.", "r": "Tankers", "g": 3},
+{"t": "BLK", "n": "BlackRock", "w": 6, "y": 2.0069, "c": 0.53, "s": "The world's largest asset manager. It earns fees on the money it looks after, so growth follows markets and client inflows.", "r": "Asset manager", "g": 0},
+{"t": "MO", "n": "Altria", "w": 5, "y": 5.735, "c": 1.994, "s": "A high-income position backed by cash generation, pricing and shareholder distributions.", "r": "Consumer dividend", "g": 1},
+{"t": "STWD", "n": "Starwood Property Trust", "w": 5, "y": 11.6814, "c": -1.463, "s": "Income from real estate credit. The dividend was cut by about a third in December 2026, which makes this the position to watch.", "r": "Property lending", "g": 2},
+{"t": "PG", "n": "Procter & Gamble", "w": 5, "y": 2.4681, "c": 1.308, "s": "Household brands people keep buying in any economy, with a long record of dividend increases.", "r": "Consumer dividend", "g": 1},
+{"t": "TXN", "n": "Texas Instruments", "w": 4, "y": 2.0703, "c": 2.904, "s": "Semiconductor exposure from a company that returns cash to shareholders, with room for industrial demand to recover.", "r": "Semiconductors", "g": 0},
+{"t": "FRO", "n": "Frontline", "w": 4, "y": 16.3094, "c": 6.942, "s": "A large crude tanker fleet that passes most of its profit to shareholders. The dividend moves with freight rates.", "r": "Tankers", "g": 3},
+{"t": "O", "n": "Realty Income", "w": 4, "y": 5.4864, "c": 0.483, "s": "Thousands of properties on long leases, paying a monthly dividend. Growth is slow and sensitive to interest rates.", "r": "Property income", "g": 2},
+{"t": "SCHD", "n": "Schwab US Dividend Equity ETF", "w": 4, "y": 3.0356, "c": 1.234, "s": "Around 100 US companies chosen for dividend quality, in one low-cost fund.", "r": "US dividend fund", "g": 4},
+{"t": "PFE", "n": "Pfizer", "w": 3, "y": 6.4395, "c": 0.425, "s": "Healthcare income. The questions are the pipeline, post-COVID earnings and dividend sustainability.", "r": "Healthcare income", "g": 5},
+{"t": "IUKD", "n": "iShares UK Dividend ETF", "w": 3, "y": 4.61, "c": 0.274, "s": "Fifty high-yielding UK shares in one fund, adding income from outside the US.", "r": "UK dividend fund", "g": 4},
+{"t": "UNP", "n": "Union Pacific", "w": 3, "y": 1.9579, "c": 0.835, "s": "A rail network that would be almost impossible to build today, with pricing power and a rising dividend.", "r": "Railroad", "g": 0},
+{"t": "SPG", "n": "Simon Property Group", "w": 3, "y": 4.1143, "c": 0.77, "s": "High-quality shopping centres and outlets, with a dividend that is growing again.", "r": "Property income", "g": 2},
+{"t": "DHT", "n": "DHT Holdings", "w": 3, "y": 15.5844, "c": 3.779, "s": "Very large crude tankers, with a policy of paying out its profit every quarter. Income rises and falls with shipping rates.", "r": "Tankers", "g": 3},
+{"t": "WINC", "n": "iShares World Equity High Income ETF", "w": 3, "y": 12.77, "c": 0.262, "s": "Global shares plus option selling to raise monthly income. That gives up some growth when markets rise.", "r": "Global income fund", "g": 4},
+{"t": "UKDV", "n": "SPDR UK Dividend Aristocrats ETF", "w": 3, "y": 3.6, "c": 0.323, "s": "UK companies with long records of holding or raising their dividends.", "r": "UK dividend fund", "g": 4},
+{"t": "PEP", "n": "PepsiCo", "w": 2, "y": 4.1711, "c": 0.06, "s": "Snacks and drinks brands with pricing power and an established dividend.", "r": "Consumer dividend", "g": 1},
+{"t": "EPD", "n": "Enterprise Products Partners", "w": 2, "y": 5.8685, "c": 0.52, "s": "Energy infrastructure earning fee-based midstream cash flow, paid out as distributions.", "r": "Energy pipelines", "g": 3},
+{"t": "MRK", "n": "Merck", "w": 2, "y": 2.5349, "c": 0.704, "s": "Healthcare diversification and income, sized with the product cycle in mind.", "r": "Healthcare income", "g": 5},
+{"t": "C", "n": "Citigroup", "w": 2, "y": 2.3882, "c": -0.033, "s": "A smaller position where valuation, capital returns and operating improvement make the case.", "r": "Bank", "g": 6},
+{"t": "ASTS", "n": "AST SpaceMobile", "w": 2, "y": 0.0, "c": -1.234, "s": "A high-risk satellite connectivity bet, kept small because execution and financing risk are substantial.", "r": "Satellites", "g": 7},
+{"t": "NIO", "n": "NIO", "w": 2, "y": 0.0, "c": -0.957, "s": "A small speculative electric-vehicle stake. Competition, profitability and funding are all uncertain.", "r": "Electric vehicles", "g": 7},
+{"t": "AGNC", "n": "AGNC Investment", "w": 2, "y": 17.4757, "c": -0.216, "s": "Buys government-backed US mortgages with borrowed money. The income is very high, but so is the risk when interest rates move.", "r": "Mortgage income", "g": 2},
+{"t": "TRIN", "n": "Trinity Capital", "w": 2, "y": 12.4923, "c": 0.508, "s": "Lends to venture-backed and growing companies. High monthly income, earned by taking credit risk.", "r": "Business lending", "g": 6},
+{"t": "CSWC", "n": "Capital Southwest", "w": 2, "y": 10.026, "c": 0.317, "s": "Lends to smaller US companies and pays monthly. The risk is loan losses in a downturn.", "r": "Business lending", "g": 6}
+];
