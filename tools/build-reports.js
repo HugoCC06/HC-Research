@@ -5,7 +5,7 @@ const root=path.join(__dirname,'..'),types={'.html':'text/html','.css':'text/css
 const server=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(new URL(q.url,'http://x').pathname).replace(/\/$/,'/index.html'));
  if(!f.startsWith(root)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))});
 const CSS=`
-:root{--a:#222;--b:#8a8a8a}*{box-sizing:border-box}
+:root{--a:#222;--b:#8a8a8a;--k2:#bdbdbd;--k3:#eee}*{box-sizing:border-box}
 body{margin:0;color:#000;font:10.5pt/1.45 "Liberation Serif","Times New Roman",serif;font-variant-numeric:lining-nums}
 h1{font-size:23pt;line-height:1.15;font-weight:600;margin:0 0 5pt}.sub{font-size:12pt;line-height:1.45;margin:0 0 13pt;color:#333}
 h2{font-size:13.5pt;font-weight:600;margin:17pt 0 5pt;break-after:avoid}h3{font-size:10.5pt;font-weight:700;margin:12pt 0 3pt;break-after:avoid}
@@ -17,7 +17,7 @@ table{border-collapse:collapse;width:100%;font-size:9.5pt;line-height:1.3;font-v
 .n td:not(:first-child),.n th:not(:first-child){text-align:right;padding:3.4pt 0 3.4pt 10pt}.sum td{font-weight:700;border-top:.6pt solid #000}.base{font-weight:700;text-decoration:underline}tbody tr:last-child td{border-bottom:.6pt solid #000}td .muted{color:#555}
 .pair{align-items:end;display:grid;grid-template-columns:1fr 1fr;gap:0 26pt}svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:12px "Liberation Serif","Times New Roman",serif;fill:#000}svg .g{stroke:#ddd}svg .z{stroke:#555}
 .cones{display:grid;grid-template-columns:repeat(auto-fit,minmax(200pt,1fr));gap:0 20pt}.cones h3{margin-top:0}.cones .small{font-size:9pt;color:#555;margin-bottom:6pt}
-table:not(.n):not(.info) td:first-child{white-space:nowrap}.one svg{width:270pt}
+table:not(.n):not(.info):not(.watch) td:first-child{white-space:nowrap}.one svg{width:270pt}
 .end{break-inside:avoid;border-top:.5pt solid #000;margin-top:15pt;padding-top:7pt;font-size:8.5pt;line-height:1.4}.end h2{font-size:11pt;margin:0 0 5pt}.end p{margin-bottom:3.5pt}`;
 // runs in the page: rebuild one report section as a document
 function convert([id,css]){
@@ -27,7 +27,7 @@ function convert([id,css]){
  const cap=(t,s,k)=>`<figcaption>${k} ${k==='Figure'?++fig:++tab}. ${t}${s?` <span>(${s.charAt(0).toLowerCase()===s.charAt(0)||/^(AWS|US|December|GAAP)/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1)})</span>`:''}</figcaption>`;
  const columns=(b,W)=>{const R=all('.bar-line',b).map(l=>({n:l.children[0].textContent,w:parseFloat($('.bar-fill',l).style.width),v:l.children[2].textContent,l:$('.bar-fill',l).classList.contains('light')})),H=W>400?176:170,s=W/R.length,bw=Math.min(54,s*.6),h=H-44;
   return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${R.map(r=>r.n+' '+r.v).join(', ')}">${R.map((r,i)=>{const x=s*i+s/2,t=h*r.w/100,y=H-22-t;return`<rect x="${x-bw/2}" y="${y}" width="${bw}" height="${t}" fill="${r.l?'#8a8a8a':'#222'}"/><text x="${x}" y="${y-6}" text-anchor="middle">${r.v}</text><text x="${x}" y="${H-5}" text-anchor="middle">${r.n}</text>`}).join('')}<line x1="0" x2="${W}" y1="${H-22}" y2="${H-22}" class="z"/></svg>`};
- const table=t=>`<table class="${t.classList.contains('num')||/Datadog/.test(t.tHead.textContent)&&/\$/.test(t.textContent)?'n':''}">${all('tr',t).map((r,i)=>(i?'':'<thead>')+`<tr class="${r.className}">${[...r.cells].map(c=>`<${c.tagName} class="${c.className}"${/^\d+ to /.test(c.textContent)?' style="white-space:normal"':''}>${clean(c)}</${c.tagName}>`).join('')}</tr>`+(i?'':'</thead><tbody>')).join('')}</tbody></table>`;
+ const table=t=>`<table class="${t.classList.contains('num')||/Datadog/.test(t.tHead.textContent)&&/\$/.test(t.textContent)?'n':t.classList.contains('watch')?'watch':''}">${all('tr',t).map((r,i)=>(i?'':'<thead>')+`<tr class="${r.className}">${[...r.cells].map(c=>`<${c.tagName} class="${c.className}"${/^\d+ to /.test(c.textContent)?' style="white-space:normal"':''}>${clean(c)}</${c.tagName}>`).join('')}</tr>`+(i?'':'</thead><tbody>')).join('')}</tbody></table>`;
  const chart=(e,h2,W)=>{const t=$('.chart-title h3',e)?.textContent,s=$('.chart-title .muted',e)?.textContent,T=$('table',e),src=[...e.children].filter(x=>x.matches('.small.muted')).map(x=>`<p class="src">${clean(x)}</p>`).join('');
   let k='Figure',b;if(T){k='Table';b=table(T)}else if($('.bar-chart',e))b=columns(e,W||620);else if($('.cones',e))b=`<div class="cones ${all('svg',e).length>1?'':'one'}">${$('.cones',e).innerHTML}</div>`;else b=$('.rev',e).innerHTML;
   const name=t||(T?(T.tHead.rows[0].cells[0].textContent==='Share price'?'Price scenarios':NAME[h2]||h2):'Price scenarios, change from today');
@@ -41,7 +41,7 @@ function convert([id,css]){
   else o+=`<p class="src" style="margin-bottom:9pt">${clean(c)}</p>`}return o};
  const dl=all('.rh dl>div',S).map(d=>[$('dt',d).textContent,$('dd',d).textContent]);let info='';for(let i=0;i<dl.length;i+=2)info+=`<tr>${[dl[i],dl[i+1]||['','']].map(d=>`<td>${d[0]}</td><td>${d[1]}</td>`).join('')}</tr>`;
  out=`<h1>${$('h1',S).textContent}</h1><p class="sub">${$('.rh .lead',S).textContent}</p><table class="info"><tbody>${info}</tbody></table><h2 style="margin-top:0">Summary</h2>${all('.thesis-box',S).map(b=>`<p><b>${$('h3',b).textContent}.</b> ${$('p',b).textContent}</p>`).join('')}
- <figure>${cap('Key figures','','Table')}<table class="n"><thead><tr><th>Measure</th><th>Figure</th></tr></thead><tbody>${all('.data-card',S).map(d=>`<tr><td>${$('span',d).textContent}</td><td>${$('strong',d).textContent}</td></tr>`).join('')}</tbody></table></figure>`;
+ ${/>Key figures<\/h2>/.test(S.innerHTML)?'':`<figure>${cap('Key figures','','Table')}<table class="n"><thead><tr><th>Measure</th><th>Figure</th></tr></thead><tbody>${all('.data-card',S).map(d=>`<tr><td>${$('span',d).textContent}</td><td>${$('strong',d).textContent}</td></tr>`).join('')}</tbody></table></figure>`}`;
  let last='';for(const p of all('.paper-section',S)){const h=$(':scope>h2',p);if(!h){last+=[...p.children].map(x=>`<p>${clean(x)}</p>`).join('');continue}out+=`<h2>${++no}. ${h.textContent}</h2>${body(p,h.textContent)}`}
  out+=`<div class="end"><h2>Important information</h2>${last}${all('#disclosures .legal>div',document).filter(d=>!/Performance/.test($('h3',d).textContent)).map(d=>`<p><b>${$('h3',d).textContent}.</b> ${$('p',d).textContent}</p>`).join('')}</div>`;
  const title=$('h1',S).textContent,date=dl.find(d=>/Published|Updated/.test(d[0]))[1];
