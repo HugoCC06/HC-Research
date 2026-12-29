@@ -4,7 +4,12 @@ if(self!==top)document.documentElement.classList.add('framed'); // printing is b
 
 // ---------- published reports: add a new one at the top. type is 'Company', 'Fund' or 'Comparison' ----------
 const REPORTS=[
- {id:'vici-o',pdf:'HC-Research-VICI-vs-Realty-Income-December-2026.pdf',date:'2026-12',type:'Comparison',title:'VICI vs Realty Income',text:'Casinos on very long leases against thousands of ordinary shops. One is safer. The other is cheap enough to survive a large rent cut.',facts:[['Preferred','VICI Properties'],['Covers','Rent, debt and five-year returns']]},
+ {id:'indra',pdf:'HC-Research-Indra-December-2026.pdf',date:'2026-12',type:'Company',title:'Indra',text:'A Spanish defence and technology company with €22bn of orders and the state as its largest shareholder. The shares have already risen quickly.',facts:[['View', 'Positive, buying in stages'], ['Price', '€71.28'], ['Orders', '€22.2bn']]},
+ {id:'eve',pdf:'HC-Research-Eve-Holding-December-2026.pdf',date:'2026-12',type:'Company',title:'Eve Holding',text:'An electric air taxi developer backed by Embraer. It has no sales and two firm orders, so the risk is high.',facts:[['View', 'Positive, small position only'], ['Price', '$1.32'], ['Approval target', '2028']]},
+ {id:'talen',pdf:'HC-Research-Talen-Energy-December-2026.pdf',date:'2026-12',type:'Company',title:'Talen Energy',text:'A US power producer with nuclear and gas plants and a 17-year contract to supply Amazon.',facts:[['View', 'Positive'], ['Price', '$439.32'], ['Free cash flow yield, 2027', '8.6%']]},
+ {id:'veralto',pdf:'HC-Research-Veralto-December-2026.pdf',date:'2026-12',type:'Company',title:'Veralto',text:'Water testing and packaging equipment. About 61% of sales repeat, and the shares trade at 26 times earnings.',facts:[['View', 'Positive, building slowly'], ['Price', '$117.65'], ['Repeat sales', '61%']]},
+ {id:'stevanato',pdf:'HC-Research-Stevanato-December-2026.pdf',date:'2026-12',type:'Company',title:'Stevanato',text:'A maker of glass syringes and vials. The shares fell 29% in a day after one customer cut its orders.',facts:[['View', 'Positive, starting small'], ['Price', '$15.35'], ['Price to 2026 earnings', '21x']]},
+ {id:'vici-o',pdf:'HC-Research-VICI-vs-Realty-Income-December-2026.pdf',date:'2026-12',type:'Comparison',title:'VICI vs Realty Income',text:'VICI owns casinos and Realty Income owns shops. Realty Income is safer, but VICI is cheaper even after a large rent cut.',facts:[['Preferred','VICI Properties'],['Covers','Rent, debt and five-year returns']]},
  {id:'ukw',pdf:'HC-Research-Greencoat-UK-Wind-December-2026.pdf',date:'2026-12',type:'Fund',title:'Greencoat UK Wind',text:'A well-covered 9% dividend at a fair price. Most of this year\u2019s share price gain came from a discount closing, which can only happen once.',facts:[['View','Positive, for income'],['Price','118.6p'],['Five-year middle case','9.2% a year']]},
  {id:'winc',pdf:'HC-Research-iShares-World-Equity-High-Income-December-2026.pdf',date:'2026-12',type:'Fund',title:'iShares World Equity High Income',text:'The fund quotes a 12.6% yield. Spread correctly it is nearer 11%, and it is not all income.',facts:[['View','Neutral'],['Net asset value','$5.51'],['Five-year middle case','6% a year']]},
  {id:'amazon',pdf:'HC-Research-Amazon-December-2026.pdf',date:'2026-12',type:'Company',title:'Amazon',text:'Cloud growth is the fastest in nearly five years, paid for with negative free cash flow. The return looks fair, with little room for error.',facts:[['View','Positive, with a thin margin of safety'],['Price','$274.21'],['Five-year middle case','$437']]},
@@ -23,16 +28,16 @@ A('[data-groups]').forEach(e=>e.innerHTML=[...GROUPS].sort((a,b)=>b.w-a.w).map(g
  const hi=Math.max(...rows.map(h=>h.c)),lo=Math.min(0,...rows.map(h=>h.c)),z=-lo/(hi-lo)*100;
  $('contrib').innerHTML=rows.map(h=>{const w=Math.abs(h.c)/(hi-lo)*100;return`<li><span>${h.n}</span><span class="ax z${h.c<0?' neg':''}" style="--z:${z}%"><i style="--l:${h.c<0?z-w:z}%;--w:${w}%;--c:${h.c<0?'var(--b)':'var(--a)'}"></i></span><span>${sign(h.c)}</span></li>`}).join('')}
 const list=k=>$('hold').innerHTML=[...HOLDINGS].sort((a,b)=>b[k]-a[k]).map(h=>`<tr><td><span>${h.n}<small>${h.t}, ${h.r.replace(/^(?!US|UK)./,c=>c.toLowerCase())}</small></span><p>${h.s}</p></td><td>${h.w}%</td><td>${h.y?h.y.toFixed(1)+'%':'None'}</td><td>${sign(h.c)}</td></tr>`).join('');
-list('w');A('.hold th button').forEach(b=>b.onclick=()=>{A('.hold th').forEach(t=>t.removeAttribute('aria-sort'));b.parentNode.setAttribute('aria-sort','descending');list(b.dataset.s)});
+list('w');A('.core th button').forEach(b=>b.onclick=()=>{A('.core th').forEach(t=>t.removeAttribute('aria-sort'));b.parentNode.setAttribute('aria-sort','descending');list(b.dataset.s)});
 
-// ---------- portfolio pie: 22 arcs that join up as 9 groups, or open out to show one group's holdings ----------
-let pie;
-{const TAU=Math.PI*2,mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),dark=[12,35,64],pale=[176,194,216],still=matchMedia('(prefers-reduced-motion: reduce)');
-const groups=GROUPS.map((g,i)=>({...g,i,items:HOLDINGS.filter(h=>h.g===i).sort((a,b)=>b.w-a.w)})).sort((a,b)=>b.w-a.w),svg=$('pie'),hub=$('hub'),side=$('slice');
-groups.forEach(g=>g.y=g.items.reduce((t,h)=>t+h.w*h.y,0)/g.w);
+// ---------- portfolio pie: one arc per holding. They join up as groups, or open out to show one group's holdings ----------
+const share=w=>+w.toFixed(1)+'%',pies={};
+function makePie(root,M){const TAU=Math.PI*2,mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),dark=[12,35,64],pale=[176,194,216],still=matchMedia('(prefers-reduced-motion: reduce)');
+const groups=M.groups.map((g,i)=>({...g,i,items:M.holdings.filter(h=>h.g===i).sort((a,b)=>b.w-a.w)})).sort((a,b)=>b.w-a.w),svg=root.querySelector('.ring svg'),hub=root.querySelector('.hub'),side=root.querySelector('.slice');
+if(M.avg)groups.forEach(g=>g.y=g.items.reduce((t,h)=>t+h.w*h.y,0)/g.w);
 const arcs=groups.flatMap((g,k)=>g.items.map((h,n)=>({g,h,k,n,a:0,b:0,c:mix(dark,pale,k/(groups.length-1)),r:0})));
 svg.innerHTML='<g>'+arcs.map(()=>'<path/>').join('')+'</g><g>'+arcs.map(()=>'<text text-anchor="middle" dy=".35em"/>').join('')+'</g>';
-const P=[...svg.querySelectorAll('path')],T=[...svg.querySelectorAll('text')],yld=y=>y?`yields ${y.toFixed(1)}%`:'pays no dividend';
+const P=[...svg.querySelectorAll('path')],T=[...svg.querySelectorAll('text')];
 let open=null,hot=null,raf=0,shown=false;
 const pt=(r,t)=>(Math.sin(t)*r).toFixed(2)+' '+(-Math.cos(t)*r).toFixed(2);
 // where each arc should be for the current view
@@ -43,16 +48,16 @@ const draw=()=>{const R=196,q=118;arcs.forEach((s,i)=>{const w=Math.min(s.b-s.a,
  const sib=open?[s]:arcs.filter(x=>x.g===s.g),m=(sib[0].a+sib[sib.length-1].b)/2,dx=Math.sin(m)*s.r,dy=-Math.cos(m)*s.r,big=w>Math.PI?1:0,e=s.a+w;
  P[i].setAttribute('d',`M${pt(R,s.a)}A${R} ${R} 0 ${big} 1 ${pt(R,e)}L${pt(q,e)}A${q} ${q} 0 ${big} 0 ${pt(q,s.a)}Z`);P[i].style.fill=P[i].style.stroke=`rgb(${s.c.map(Math.round)})`;
  P[i].setAttribute('transform',`translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
- const mid=open?(s.a+e)/2:m,arc=open?w:sib[sib.length-1].b-sib[0].a,tx=(open||first)&&arc>.3?(open?s.h.t:s.g.w+'%'):'';T[i].textContent=tx;T[i].setAttribute('x',Math.sin(mid)*157+dx);T[i].setAttribute('y',-Math.cos(mid)*157+dy);T[i].style.fill=s.c[0]>95?'#0c2340':'#fff'});
+ const mid=open?(s.a+e)/2:m,arc=open?w:sib[sib.length-1].b-sib[0].a,tx=(open||first)&&arc>.3?(open?s.h.t:share(s.g.w)):'';T[i].textContent=tx;T[i].setAttribute('x',Math.sin(mid)*157+dx);T[i].setAttribute('y',-Math.cos(mid)*157+dy);T[i].style.fill=s.c[0]>95?'#0c2340':'#fff'});
  // white dividers between slices
- $('cuts').innerHTML=arcs.filter((s,i)=>s.b-s.a>.002&&(open?s.g===open&&open.items.length>1:s.n===0)).map(s=>`<line x1="${Math.sin(s.a)*116}" y1="${-Math.cos(s.a)*116}" x2="${Math.sin(s.a)*214}" y2="${-Math.cos(s.a)*214}"/>`).join('')};
-svg.querySelector('g').insertAdjacentHTML('afterend','<g id="cuts"></g>');
+ svg.querySelector('.cuts').innerHTML=arcs.filter((s,i)=>s.b-s.a>.002&&(open?s.g===open&&open.items.length>1:s.n===0)).map(s=>`<line x1="${Math.sin(s.a)*116}" y1="${-Math.cos(s.a)*116}" x2="${Math.sin(s.a)*214}" y2="${-Math.cos(s.a)*214}"/>`).join('')};
+svg.querySelector('g').insertAdjacentHTML('afterend','<g class="cuts"></g>');
 const go=(ms=700)=>{cancelAnimationFrame(raf);const from=arcs.map(s=>({a:s.a,b:s.b,c:s.c,r:s.r})),to=goal(),t0=performance.now();if(still.matches)ms=0;
  const step=now=>{const u=ms?Math.min(1,Math.max(0,(now-t0)/ms)):1,e=1-(1-u)**3;arcs.forEach((s,i)=>{const f=from[i],g=to[i];s.a=f.a+(g.a-f.a)*e;s.b=f.b+(g.b-f.b)*e;s.c=mix(f.c,g.c,e);s.r=f.r+(g.r-f.r)*e});draw();if(u<1)raf=requestAnimationFrame(step)};step(t0)};
-const centre=()=>{const x=hot||open;hub.innerHTML=x?`<b>${x.w}%</b><span>${x.n}</span><small>${x.items&&x.y?'average yield '+x.y.toFixed(1)+'%':yld(x.y)}</small>`:'<b>22</b><span>holdings</span><small>in 9 groups</small>'};
+const centre=()=>{const x=hot||open;hub.innerHTML=x?`<b>${share(x.w)}</b><span>${x.n}</span><small>${!x.items?M.note(x):x.y?'average yield '+x.y.toFixed(1)+'%':x.items.length+(x.items.length>1?' holdings':' holding')}</small>`:`<b>${M.holdings.length}</b><span>holdings</span><small>in ${groups.length} groups</small>`};
 const heat=x=>{if(x===hot)return;hot=x;centre();side.querySelectorAll('[data-i]').forEach(e=>e.classList.toggle('hot',!!x&&(open?open.items:groups)[e.dataset.i]===x));go(260)};
-const panel=()=>{side.innerHTML=open?`<button type="button" class="back">Back to all groups</button><h3>${open.n}</h3><ul>${open.items.map((h,i)=>`<li data-i="${i}"><i style="background:rgb(${mix(dark,pale,open.items.length>1?i/(open.items.length-1)*.85:groups.indexOf(open)/(groups.length-1)).map(Math.round)})"></i><div><b>${h.n}</b><p>${h.s}</p></div><span>${h.w}%<small>${h.y?h.y.toFixed(1)+'% yield':'No yield'}</small></span></li>`).join('')}</ul>`
- :`<ul>${groups.map((g,i)=>`<li><button type="button" data-i="${i}"><i style="background:rgb(${mix(dark,pale,i/(groups.length-1)).map(Math.round)})"></i><b>${g.n}</b><small>${g.items.length} ${g.items.length>1?'holdings':'holding'}</small><span>${g.w}%</span></button></li>`).join('')}</ul>`};
+const panel=()=>{side.innerHTML=open?`<button type="button" class="back">Back to all groups</button><h3>${open.n}</h3><ul>${open.items.map((h,i)=>`<li data-i="${i}"><i style="background:rgb(${mix(dark,pale,open.items.length>1?i/(open.items.length-1)*.85:groups.indexOf(open)/(groups.length-1)).map(Math.round)})"></i><div><b>${h.n}</b><p>${h.s}</p></div><span>${share(h.w)}<small>${M.note(h)}</small></span></li>`).join('')}</ul>`
+ :`<ul>${groups.map((g,i)=>`<li><button type="button" data-i="${i}"><i style="background:rgb(${mix(dark,pale,i/(groups.length-1)).map(Math.round)})"></i><b>${g.n}</b><small>${g.items.length} ${g.items.length>1?'holdings':'holding'}</small><span>${share(g.w)}</span></button></li>`).join('')}</ul>`};
 const enter=(g,focus)=>{const was=open;open=g;hot=null;hub.classList.toggle('in',!!g);panel();centre();go(850);if(focus)(g?side.querySelector('.back'):side.querySelector(`[data-i="${groups.indexOf(was)}"]`)).focus({preventScroll:true})};
 const at=e=>{const i=P.indexOf(e.target);return i<0?null:open?arcs[i].h:arcs[i].g};
 svg.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')heat(at(e))});svg.addEventListener('pointerleave',()=>heat(null));
@@ -62,7 +67,19 @@ side.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')heat(row(e))}
 side.addEventListener('click',e=>{if(e.target.closest('.back'))enter(null,true);else if(!open&&row(e))enter(row(e),true)});
 hub.addEventListener('click',()=>{if(open)enter(null)});
 panel();centre();
-pie=()=>{if(shown)return;shown=true;if(still.matches)return go(0);const o=new IntersectionObserver(s=>{if(s.some(x=>x.isIntersecting)){o.disconnect();go(1300)}},{threshold:.25});o.observe(svg)}}
+return()=>{if(shown)return;shown=true;if(still.matches)return go(0);const o=new IntersectionObserver(s=>{if(s.some(x=>x.isIntersecting)){o.disconnect();go(1300)}},{threshold:.25});o.observe(svg)}}
+MODELS.forEach(M=>{const r=document.querySelector(`#${M.id} .pie`);if(r)pies[M.id]=makePie(r,M)});
+
+// ---------- model portfolio cards, with a small pie that turns into place ----------
+{const TAU=Math.PI*2,at=(r,t)=>(Math.sin(t)*r).toFixed(1)+' '+(-Math.cos(t)*r).toFixed(1),mini=M=>{const g=[...M.groups].sort((a,b)=>b.w-a.w),n=g.length-1;let t=0;return`<svg viewBox="-104 -104 208 208" aria-hidden="true">${g.map((x,i)=>{const a=t,e=t+=x.w/100*TAU,c=[12,35,64].map((v,k)=>Math.round(v+([176,194,216][k]-v)*i/n)),l=e-a>Math.PI?1:0,m=(a+e)/2;return`<path style="--x:${(Math.sin(m)*6).toFixed(1)}px;--y:${(-Math.cos(m)*6).toFixed(1)}px;--d:${i*60}ms" fill="rgb(${c})" d="M${at(94,a)}A94 94 0 ${l} 1 ${at(94,e)}L${at(56,e)}A56 56 0 ${l} 0 ${at(56,a)}Z"/>`}).join('')}</svg>`};
+A('[data-models]').forEach(e=>e.innerHTML=MODELS.slice(0,+e.dataset.models||undefined).map(M=>`<a href="#${M.id}">${mini(M)}<div><p class="${M.real?'real':'when'}">${M.flag}</p><h3>${M.name}</h3><p>${M.aim}</p><dl>${M.facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl><span class="go">See inside</span></div></a>`).join(''));
+A('[data-more]').forEach(e=>e.innerHTML=MODELS.slice(2).map(M=>`<a href="#${M.id}">${M.name.replace('HCR ','')}</a>`).join(''));
+const top=M=>{const g=[...M.groups].sort((a,b)=>b.w-a.w),t=g.filter(x=>Math.abs(x.w-g[0].w)<.1);return`${t.map(x=>x.n).join(' and ')}, ${share(g[0].w)}${t.length>1?' each':''}`};
+$('versus').innerHTML=`<thead><tr><th scope="col">Portfolio</th><th scope="col">Built for</th><th scope="col">Risk</th><th scope="col">What would hurt it most</th><th scope="col">Largest group</th></tr></thead><tbody>${MODELS.map(M=>`<tr><th scope="row"><a href="#${M.id}">${M.name}</a></th><td data-l="Built for">${M.suits}</td><td data-l="Risk">${M.risk}</td><td data-l="Hurt most by">${M.worst}</td><td data-l="Largest group">${top(M)}</td></tr>`).join('')}</tbody>`;
+A('[data-switch]').forEach(e=>{const id=e.closest('.page').id;e.innerHTML=MODELS.map(M=>`<a href="#${M.id}"${M.id===id?' aria-current="page"':''}>${M.name.replace('HCR ','')}</a>`).join('')});
+const move=v=>v===null?'n/a':Math.abs(v)<.5?'0%':(v<0?'\u2212':'+')+Math.abs(v).toFixed(0)+'%';
+A('[data-table]').forEach(t=>{const H=MODELS.find(M=>M.id===t.closest('.page').id).holdings,val=(h,k)=>h[k]===null?-1e9:h[k],rows=k=>t.tBodies[0].innerHTML=[...H].sort((a,b)=>k==='n'?a.n.localeCompare(b.n):val(b,k)-val(a,k)).map(h=>`<tr><td><span>${h.n}<small>${h.t===h.n?'':h.t+', '}${h.t===h.n?h.r:h.r.replace(/^(?!AI|[A-Z][a-z]+ American)./,c=>c.toLowerCase())}</small></span><p>${h.s}</p></td><td>${share(h.w)}</td><td>${price(h)}</td><td>${move(h.c)}</td></tr>`).join('');
+rows(t.querySelector('[aria-sort] button').dataset.s);A('th button',t).forEach(b=>b.onclick=()=>{A('th',t).forEach(x=>x.removeAttribute('aria-sort'));b.parentNode.setAttribute('aria-sort',b.dataset.s==='n'?'ascending':'descending');rows(b.dataset.s)})})}
 
 // ---------- Datadog and Dynatrace revenue ----------
 const REV=[{n:'Datadog',c:'var(--b)',d:[[2024,2.13],[2025,2.68],[2026,3.43]]},{n:'Dynatrace',c:'var(--a)',d:[[2023.25,1.16],[2024.25,1.43],[2025.25,1.70],[2026.25,2.02]]}];
@@ -102,8 +119,8 @@ let tick=0;const mark=()=>{tick=0;const p=document.querySelector('.paper.on');if
 addEventListener('scroll',()=>{tick||=requestAnimationFrame(mark)},{passive:true});
 
 // ---------- pages, one per hash ----------
-function show(){let id=location.hash.slice(1);if(id==='main')return;if(id==='compare'||id==='valuations')id='themes';const p=$(id)?.classList.contains('page')?$(id):$('home');
- A('.page').forEach(x=>x.classList.toggle('on',x===p));const n=p.classList.contains('paper')?'research':p.id;A('[data-n]').forEach(a=>a.dataset.n===n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- document.title=p.id==='home'?'HC Research':p.querySelector('h1').textContent+' | HC Research';scrollTo({top:0,behavior:'instant'});rev();map();if(p.id==='portfolio')pie();mark()}
+function show(){let id=location.hash.slice(1);if(id==='main')return;if(id==='compare'||id==='valuations')id='themes';if(id==='portfolio')id='portfolios';const p=$(id)?.classList.contains('page')?$(id):$('home');
+ A('.page').forEach(x=>x.classList.toggle('on',x===p));const n=p.classList.contains('paper')?'research':MODELS.some(M=>M.id===p.id)?'portfolios':p.id;A('[data-n]').forEach(a=>a.dataset.n===n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ document.title=p.id==='home'?'HC Research':p.querySelector('h1').textContent+' | HC Research';scrollTo({top:0,behavior:'instant'});rev();map();pies[p.id]?.();{const s=p.querySelector('.sw'),c=s?.querySelector('[aria-current]');if(c)s.scrollLeft=c.offsetLeft-s.offsetLeft-20}mark()}
 addEventListener('hashchange',show);show();
 }
