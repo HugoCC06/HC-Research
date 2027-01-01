@@ -119,3 +119,8 @@ figcaption{margin-top:16px;font-size:15px;line-height:1.5;color:#b9c6d8}#tile{mi
 @media print{.top,footer,.toc,.acts{display:none!important}.content{display:block}.rh,.rh *{background:none;color:#000!important}.rh{padding:0}.rh dl,.rh dl div{border-color:#999}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.chart-box,.risk,.scenario{break-inside:avoid}h2{break-after:avoid}}
 
 .real,.models a .real{display:inline-block;width:max-content;margin:0 0 12px;padding:4px 10px;background:#fff;color:var(--deep);border:1px solid var(--deep);font:600 14px/1.4 var(--sans,inherit)}.models a .real{background:var(--deep);color:#fff}
+
+.head .lead a{color:inherit}#rec-start details{border-bottom:1px solid var(--line)}#rec-start details:first-child{border-top:2px solid var(--deep)}#rec-start summary{cursor:pointer;padding:14px 4px;font-weight:600;color:var(--deep)}#rec-start summary:hover{text-decoration:underline}
+.start{width:100%;border-collapse:collapse;margin:0 0 20px;font-variant-numeric:tabular-nums}.start :is(th,td){padding:9px 4px;border-top:1px solid var(--line);text-align:right;font-size:15px}.start :is(th,td):first-child{text-align:left}.start th{color:var(--soft);font-weight:500}.start small{color:var(--soft);margin-left:8px;font-size:14px}
+.pick select{font:inherit;color:var(--deep);background:#fff;border:1px solid var(--line);padding:9px 12px;margin-left:8px;min-height:44px}.rec td{font-variant-numeric:tabular-nums}
+.start thead th{color:#fff;font-weight:600}.start :is(th,td){padding-inline:10px}@media(max-width:860px){.rec td:before{text-align:left}}
